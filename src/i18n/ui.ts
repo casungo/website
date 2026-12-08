@@ -7,19 +7,21 @@ export const defaultLang = "it";
 
 export const ui = {
   en: {
-    // The extra `{` on the next line has been removed
+    home: {
+      title: "Home",
+      description: "Alessandro Casungo's personal portfolio, web apps, and open-source projects.",
+    },
+    a11y: {
+      skipToContent: "Skip to content",
+      toggleTheme: "Toggle light and dark mode",
+      selectLanguage: "Select language",
+      toggleNowPlaying: "Toggle Spotify player",
+      openInSpotify: "Open in Spotify",
+      close: "Close",
+    },
     navbar: {
       home: "Home",
       contact: "Contact Me",
-      theme: {
-        Emerald: "Emerald",
-        Retro: "Retro",
-        Corporate: "Corporate",
-        Cyberpunk: "Cyberpunk",
-        Coffee: "Coffee",
-        Luxury: "Luxury",
-        Black: "Black",
-      },
     },
     intro: {
       title: "About Me",
@@ -27,23 +29,8 @@ export const ui = {
     },
     contact: {
       title: "Contact Me",
-      desc: "Write me a message",
-      or: "or",
-      form: {
-        name: "First and last name",
-        namePlaceholder: "Enter first and last name",
-        email: "Email",
-        emailPlaceholder: "Enter email address",
-        message: "Message",
-        messagePlaceholder: "Enter your message",
-        send: "Send",
-        success: "Message sent successfully!",
-        error: "Error sending message. Please try again.",
-        requiredFields: "Please fill in all required fields.",
-      },
     },
     apps: {
-      title: "Apps & Tools",
       featuredLabel: "Featured project",
       cards: {
         bereal: {
@@ -84,8 +71,11 @@ export const ui = {
       },
     },
     projects: {
-      appsTitle: "Apps & Tools",
       openSourceTitle: "Projects and tools",
+      filterAll: "All",
+      filterApps: "Apps",
+      filterOpenSource: "Open source",
+      openWebsite: "Open website",
       cards: {
         relationSync: {
           title: "Relation Sync for Obsidian",
@@ -105,12 +95,12 @@ export const ui = {
         msgEmlViewer: {
           title: "MSG/EML Viewer",
           desc: "A local browser viewer for email files in EML and MSG formats.",
-          btnText: "View on GitHub",
+          btnText: "Open web app",
         },
         markdownDocx: {
           title: "Markdown DOCX Formatter",
           desc: "A local browser tool that turns Markdown into consistently formatted Word documents.",
-          btnText: "View on GitHub",
+          btnText: "Open web app",
         },
       },
     },
@@ -140,27 +130,46 @@ export const ui = {
         },
       },
     },
+    galleries: {
+      title: "Photo galleries",
+      description: "Photos from events and parties.",
+      backToGalleries: "Back to galleries",
+      viewPhotos: "View photos",
+      photosCount: "Photos",
+      prevGallery: "Previous gallery",
+      nextGallery: "Next gallery",
+    },
+    notFound: {
+      title: "Page not found",
+      heading: "Page not found",
+      description: "The page you were looking for may have moved or been removed.",
+      backHome: "Back to home",
+    },
     nowPlaying: {
       title: "Alessandro is listening to",
-      notPlayingSomethingText: "Normally you should see what I'm listening to on Spotify in real-time here, but now I'm not listening anything :)",
+      notPlayingSomethingText: "Normally you should see what I'm listening to on Spotify in real-time here, but now I'm not listening to anything :)",
       lastPlayedText: "Last played tracks",
+      errorToast: "Couldn't load Spotify playback.",
+      retry: "Try again",
+      loading: "Loading Spotify playback…",
     },
-    // The extra `}` on the previous line has been removed
   },
   it: {
-    // The extra `{` on the next line has been removed
+    home: {
+      title: "Pagina iniziale",
+      description: "Portfolio personale di Alessandro Casungo: web app, strumenti e progetti open source.",
+    },
+    a11y: {
+      skipToContent: "Salta al contenuto",
+      toggleTheme: "Cambia tema",
+      selectLanguage: "Seleziona la lingua",
+      toggleNowPlaying: "Mostra o nascondi il player Spotify",
+      openInSpotify: "Apri in Spotify",
+      close: "Chiudi",
+    },
     navbar: {
       home: "Home",
       contact: "Contattami",
-      theme: {
-        Emerald: "Smeraldo",
-        Retro: "Retrò",
-        Corporate: "Aziendale",
-        Cyberpunk: "Cyberpunk",
-        Coffee: "Caffè",
-        Luxury: "Lussuoso",
-        Black: "Nero",
-      },
     },
     intro: {
       title: "Su di me",
@@ -168,23 +177,8 @@ export const ui = {
     },
     contact: {
       title: "Contattami",
-      desc: "Scrivimi un messaggio",
-      or: "oppure",
-      form: {
-        name: "Nome e cognome",
-        namePlaceholder: "Inserisci nome e cognome",
-        email: "Email",
-        emailPlaceholder: "Inserisci indirizzo email",
-        message: "Messaggio",
-        messagePlaceholder: "Inserisci il tuo messaggio",
-        send: "Invia",
-        success: "Messaggio inviato con successo!",
-        error: "Errore nell'invio del messaggio. Riprova.",
-        requiredFields: "Compila tutti i campi obbligatori.",
-      },
     },
     apps: {
-      title: "App e Strumenti",
       featuredLabel: "Progetto in evidenza",
       cards: {
         bereal: {
@@ -225,8 +219,11 @@ export const ui = {
       },
     },
     projects: {
-      appsTitle: "App e strumenti",
       openSourceTitle: "Progetti e strumenti",
+      filterAll: "Tutti",
+      filterApps: "App",
+      filterOpenSource: "Open source",
+      openWebsite: "Apri il sito web",
       cards: {
         relationSync: {
           title: "Relation Sync for Obsidian",
@@ -243,16 +240,15 @@ export const ui = {
           desc: "Un'integrazione per Home Assistant che recupera i prezzi italiani dei carburanti dal servizio Osservaprezzi del MIMIT e crea sensori automatici.",
           btnText: "Apri su GitHub",
         },
-
         msgEmlViewer: {
           title: "MSG/EML Viewer",
           desc: "Un visualizzatore locale nel browser per file email nei formati EML e MSG.",
-          btnText: "Apri su GitHub",
+          btnText: "Apri web app",
         },
         markdownDocx: {
           title: "Markdown DOCX Formatter",
           desc: "Uno strumento locale nel browser che trasforma Markdown in documenti Word formattati in modo coerente.",
-          btnText: "Apri su GitHub",
+          btnText: "Apri web app",
         },
       },
     },
@@ -282,10 +278,28 @@ export const ui = {
         },
       },
     },
+    galleries: {
+      title: "Gallerie fotografiche",
+      description: "Foto di eventi e feste.",
+      backToGalleries: "Torna alle gallerie",
+      viewPhotos: "Guarda le foto",
+      photosCount: "Foto",
+      prevGallery: "Galleria precedente",
+      nextGallery: "Galleria successiva",
+    },
+    notFound: {
+      title: "Pagina non trovata",
+      heading: "Pagina non trovata",
+      description: "La pagina che cercavi potrebbe essere stata spostata o rimossa.",
+      backHome: "Torna alla pagina iniziale",
+    },
     nowPlaying: {
-      title: "Alessandro sta ascoltando a",
+      title: "Alessandro sta ascoltando",
       notPlayingSomethingText: "Normalmente qua dovresti vedere cosa sto ascoltando su Spotify in tempo reale, ma ora non sto ascoltando niente :)",
       lastPlayedText: "Ultimi brani riprodotti",
+      errorToast: "Impossibile caricare la riproduzione di Spotify.",
+      retry: "Riprova",
+      loading: "Caricamento della riproduzione di Spotify…",
     },
   },
 } as const;

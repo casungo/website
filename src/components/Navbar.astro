@@ -1,36 +1,35 @@
 ---
-import type { UiLang } from "@i18n/utils";
-import { getRelativeLocaleUrl } from "astro:i18n";
-
-const lang = (Astro.currentLocale || 'en') as UiLang;
-
 import { Icon } from "astro-iconset/components";
 
 import LanguageSelector from "@components/navbar/LanguageSelector.astro";
 import ThemeSelector from "@components/navbar/ThemeSelector.astro";
+import { getSafeLocale, useTranslations } from "@i18n/utils";
 
-const homeLink = getRelativeLocaleUrl(lang, "/");
+const lang = getSafeLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+const homeLink = `/${lang}/`;
+const showLanguageSelector = /^\/(en|it)(?:\/|$)/.test(Astro.url.pathname) && Astro.response.status !== 404;
 ---
 
-<div class="m-2">
+<header class="m-2">
   <div class="navbar bg-base-100 rounded-box">
     <div class="navbar-start">
       <a class="btn btn-ghost text-xl" href={homeLink}>casungo</a>
     </div>
     <div class="navbar-end">
       <ThemeSelector />
-      {Astro.url.pathname.startsWith("/galleries") ? null : (
-        <div class="dropdown dropdown-end">
-          <div tabindex="0" role="button" class="btn btn-ghost">
-            <div class="indicator">
+      {
+        showLanguageSelector && (
+          <div class="dropdown dropdown-end">
+            <button type="button" class="btn btn-ghost" aria-label={t("a11y.selectLanguage")}>
               <Icon name="material-symbols:translate-rounded" />
-            </div>
+            </button>
+            <ul class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+              <LanguageSelector />
+            </ul>
           </div>
-          <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
-            <LanguageSelector />
-          </ul>
-        </div>
-      )}
+        )
+      }
     </div>
   </div>
-</div>
+</header>

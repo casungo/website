@@ -1,7 +1,7 @@
 ---
-import { useTranslations, type UiLang } from "@i18n/utils";
+import { getSafeLocale, useTranslations } from "@i18n/utils";
 
-const lang = (Astro.currentLocale || "en") as UiLang;
+const lang = getSafeLocale(Astro.currentLocale);
 const t = useTranslations(lang);
 const howMadeLink = `/${lang}/how-this-site-is-made`;
 ---
@@ -10,9 +10,10 @@ const howMadeLink = `/${lang}/how-this-site-is-made`;
   <footer class="footer footer-center bg-base-300 text-base-content p-4 rounded-box">
     <aside>
       <p>
-        {t("footer.madeWith")} <a class="link link-hover" href={howMadeLink}>{t("footer.stack")}</a>
+        {t("footer.madeWith")}
+        <a class="link link-hover" href={howMadeLink}>{t("footer.stack")}</a>
       </p>
-      <a href="https://astro.build"><img src="https://astro.badg.es/v2/built-with-astro/tiny.svg" alt="Built with Astro" width="120" height="20" /></a>
+      <a href="https://astro.build" target="_blank" rel="noopener noreferrer"><img src="https://astro.badg.es/v2/built-with-astro/tiny.svg" alt="Built with Astro" width="120" height="20" loading="lazy" decoding="async" /></a>
     </aside>
   </footer>
 </div>

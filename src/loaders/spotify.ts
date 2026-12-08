@@ -1,31 +1,6 @@
 import { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } from "astro:env/server";
 import type { LiveLoader } from "astro/loaders";
-
-// Data structure expected by the frontend Svelte component
-interface Artist {
-  name: string;
-  url: string;
-}
-
-interface NowPlayingData {
-  IsUserListeningToSomething: boolean;
-  NowPlayingArtists?: Artist[];
-  NowPlayingAlbum?: string;
-  NowPlayingAlbumArt?: string;
-  NowPlayingAlbumUrl?: string;
-  NowPlayingName?: string;
-  NowPlayingUrl?: string;
-  NowPlayingDuration?: number;
-  NowPlayingProgress?: number;
-  recentTracks?: {
-    name: string;
-    artists: Artist[];
-    albumArt: string;
-    url: string;
-    playedAt: string;
-  }[];
-  [key: string]: unknown;
-}
+import type { Artist, NowPlayingData } from "@lib/spotify-types";
 
 interface SpotifyImage {
   url: string;
@@ -86,12 +61,20 @@ let tokenCache: {
   accessToken: null,
   expiresAt: 0,
 };
+let inFlightTokenPromise: Promise<string> | undefined;
 
 async function getAccessToken(): Promise<string> {
   if (tokenCache.accessToken && Date.now() < tokenCache.expiresAt) {
-    return tokenCache.accessToken!;
+    return tokenCache.accessToken;
   }
 
+  inFlightTokenPromise ??= refreshAccessToken().finally(() => {
+    inFlightTokenPromise = undefined;
+  });
+  return inFlightTokenPromise;
+}
+
+async function refreshAccessToken(): Promise<string> {
   if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET || !SPOTIFY_REFRESH_TOKEN) {
     throw new Error("Missing Spotify credentials in environment variables.");
   }
@@ -101,11 +84,11 @@ async function getAccessToken(): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: `Basic ${authorization}` },
     body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: SPOTIFY_REFRESH_TOKEN }).toString(),
+    signal: AbortSignal.timeout(5000),
   });
 
   if (!response.ok) {
-    const errorData = await response.text();
-    throw new Error(`Failed to refresh Spotify token: ${response.status} ${errorData}`);
+    throw new Error(`Failed to refresh Spotify token: ${response.status} ${response.statusText}`);
   }
 
   const data = (await response.json()) as { access_token: string; expires_in: number };
@@ -116,11 +99,11 @@ async function getAccessToken(): Promise<string> {
     expiresAt: Date.now() + expiresIn,
   };
 
-  return tokenCache.accessToken!;
+  return data.access_token;
 }
 
 async function fetchSpotifyData<T>(url: RequestInfo | URL, accessToken: string): Promise<T | null> {
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(5000) });
   if (response.status === 204) return null; // No content, e.g., not currently playing
   if (!response.ok) throw new Error(`Spotify API error: ${response.status} for URL ${url}`);
   return (await response.json()) as T;
@@ -131,9 +114,10 @@ function isSpotifyTrack(item: SpotifyTrack | null | undefined): item is SpotifyT
 }
 
 function mapTrack(track: SpotifyTrack) {
+  const artists: Artist[] = track.artists.map((artist) => ({ name: artist.name, url: artist.external_urls.spotify }));
   return {
     name: track.name,
-    artists: track.artists.map((artist) => ({ name: artist.name, url: artist.external_urls.spotify })),
+    artists,
     albumArt: track.album.images[0]?.url ?? "",
     url: track.external_urls.spotify,
   };
@@ -197,10 +181,6 @@ export function spotifyLoader(): LiveLoader<NowPlayingData, { id: string }, neve
         return {
           id: "now-playing",
           data,
-          cacheHint: {
-            // maxAge is not supported in this version of Astro's CacheHint (only tags and lastModified)
-            // We can leave this empty or remove it.
-          },
         };
       } catch (error: unknown) {
         console.error("Spotify Loader Error:", error);

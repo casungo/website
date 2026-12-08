@@ -1,59 +1,79 @@
 import type { APIRoute } from "astro";
 
-export const GET: APIRoute = async ({ params }) => {
-  const { width, path } = params;
+interface CloudflareRequestInit extends RequestInit {
+  cf: {
+    image: {
+      width: number;
+      fit: "scale-down";
+      format?: "avif" | "webp";
+    };
+  };
+}
 
-  // 1. Validate Width
-  const allowedWidths = [400, 1280]; // Defined allowlist
-  const parsedWidth = parseInt(width || "0");
+export function parseAllowedWidth(width: string | undefined): number | null {
+  return width && /^(400|1280)$/.test(width) ? Number(width) : null;
+}
 
-  if (!allowedWidths.includes(parsedWidth)) {
-    return new Response("Invalid width", { status: 400 });
-  }
-
-  // 2. Validate Path and Domain (implicitly handled by valid path reconstruction)
-  // Ensure the path is not empty
-  if (!path) {
-    return new Response("Missing image path", { status: 400 });
-  }
-
-  // Reconstruct source URL
-  // Assuming the 'path' parameter captures the rest of the URL including directory structure
-  // e.g. /thumb/400/20240427-Festa pazza matta/image.jpg
-  // "path" will be "20240427-Festa pazza matta/image.jpg"
-  const imageUrl = `https://cdn.casungo.top/${path}`;
-
-  // 3. Fetch from Cloudflare with Resizing Options
-  // Using the Cloudflare specific 'cf' property in the init object
-
-  // Note: We strip headers to avoid passing irrelevant ones, but forward necessary ones if needed.
-  // For a simple resize proxy, a fresh request is usually robust.
+export function sanitizeImagePath(path: string | undefined): string | null {
+  if (!path) return null;
 
   try {
-    const response = await fetch(imageUrl, {
-      cf: {
-        image: {
-          width: parsedWidth,
-          // Let Cloudflare calculate height to maintain aspect ratio
-          fit: "scale-down",
-          format: "jpeg",
-        },
-      },
-    } as any); // Cast to any because 'cf' is not in standard RequestInit type
+    const decodedPath = decodeURIComponent(path);
+    if (decodedPath.startsWith("/") || decodedPath.includes("//") || /[\\?#@\p{Cc}]/u.test(decodedPath) || !/\.(jpe?g|png|webp)$/i.test(decodedPath)) {
+      return null;
+    }
 
-    // Create a new response to pass back to the client
-    // We should forward the Content-Type header from the upstream response
-    const contentType = response.headers.get("Content-Type");
+    const segments = decodedPath.split("/");
+    if (segments.some((segment) => segment === "." || segment === "..")) return null;
+
+    return segments.map((segment) => encodeURIComponent(segment)).join("/");
+  } catch {
+    return null;
+  }
+}
+
+export const GET: APIRoute = async ({ params, request }) => {
+  const width = parseAllowedWidth(params.width);
+  const imagePath = sanitizeImagePath(params.path);
+  const errorHeaders = { "Cache-Control": "no-store" };
+
+  if (width === null) return new Response("Invalid width", { status: 400, headers: errorHeaders });
+  if (imagePath === null) return new Response("Invalid image path", { status: 400, headers: errorHeaders });
+
+  const acceptedFormats = (request.headers.get("Accept") ?? "")
+    .toLowerCase()
+    .split(",")
+    .filter((entry) => !/;\s*q\s*=\s*0(?:\.0*)?\s*(?:;|$)/.test(entry))
+    .map((entry) => entry.split(";", 1)[0].trim());
+  const options: CloudflareRequestInit = {
+    cf: { image: { width, fit: "scale-down" } },
+    signal: AbortSignal.timeout(10000),
+  };
+
+  // Cloudflare's fetch interface delegates automatic format negotiation to the Worker.
+  if (acceptedFormats.includes("image/avif")) {
+    options.cf.image.format = "avif";
+  } else if (acceptedFormats.includes("image/webp")) {
+    options.cf.image.format = "webp";
+  }
+
+  try {
+    const response = await fetch(`https://cdn.casungo.top/${imagePath}`, options);
+    if (!response.ok) {
+      if (response.status === 404) return new Response("Image not found", { status: 404, headers: errorHeaders });
+      return new Response("Image unavailable", { status: 502, headers: errorHeaders });
+    }
 
     return new Response(response.body, {
       status: response.status,
       headers: {
-        "Content-Type": contentType || "image/jpeg",
-        "Cache-Control": "public, max-age=31536000, immutable", // Cache aggressively
+        "Content-Type": response.headers.get("Content-Type") ?? "application/octet-stream",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        Vary: "Accept",
       },
     });
-  } catch (e) {
-    console.error("Image proxy error:", e);
-    return new Response("Internal Server Error", { status: 500 });
+  } catch (error) {
+    console.error("Image proxy error:", error);
+    return new Response("Image unavailable", { status: 502, headers: errorHeaders });
   }
 };

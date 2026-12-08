@@ -1,8 +1,13 @@
 ---
 import { Icon } from "astro-iconset/components";
+
+import { getSafeLocale, useTranslations } from "@i18n/utils";
+
+const lang = getSafeLocale(Astro.currentLocale);
+const t = useTranslations(lang);
 ---
 
-<button class="btn btn-ghost" type="button" aria-label="Toggle theme" data-theme-toggle>
+<button class="btn btn-ghost" type="button" aria-label={t("a11y.toggleTheme")} data-theme-toggle>
   <span data-theme-icon="light">
     <Icon name="material-symbols:dark-mode-rounded" class="w-5 h-5" />
   </span>
@@ -12,20 +17,40 @@ import { Icon } from "astro-iconset/components";
 </button>
 
 <script is:inline>
-  const themeToggle = document.querySelector("[data-theme-toggle]");
-  const lightIcon = document.querySelector('[data-theme-icon="light"]');
-  const darkIcon = document.querySelector('[data-theme-icon="dark"]');
+  {
+    const themeToggle = document.querySelector("[data-theme-toggle]");
+    const lightIcon = document.querySelector('[data-theme-icon="light"]');
+    const darkIcon = document.querySelector('[data-theme-icon="dark"]');
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const root = document.documentElement;
+    let themeChosen = false;
 
-  const getPreferredTheme = () => (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const getCurrentTheme = () => document.documentElement.getAttribute("data-theme") || localStorage.getItem("theme") || getPreferredTheme();
+    const applyTheme = (theme) => {
+      root.dataset.theme = theme;
+      lightIcon?.classList.toggle("hidden", theme !== "light");
+      darkIcon?.classList.toggle("hidden", theme !== "dark");
+    };
 
-  const setTheme = (theme) => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-    lightIcon?.classList.toggle("hidden", theme !== "light");
-    darkIcon?.classList.toggle("hidden", theme !== "dark");
-  };
+    applyTheme(root.dataset.theme);
+    themeToggle?.addEventListener("click", () => {
+      const theme = root.dataset.theme === "light" ? "dark" : "light";
+      themeChosen = true;
+      applyTheme(theme);
+      try {
+        localStorage.setItem("theme", theme);
+      } catch {
+        // Keep the selected theme for this page when storage is unavailable.
+      }
+    });
 
-  setTheme(getCurrentTheme());
-  themeToggle?.addEventListener("click", () => setTheme(getCurrentTheme() === "light" ? "dark" : "light"));
+    systemTheme.addEventListener("change", (event) => {
+      let savedTheme;
+      try {
+        savedTheme = localStorage.getItem("theme");
+      } catch {
+        if (themeChosen) return;
+      }
+      if (savedTheme !== "light" && savedTheme !== "dark") applyTheme(event.matches ? "dark" : "light");
+    });
+  }
 </script>

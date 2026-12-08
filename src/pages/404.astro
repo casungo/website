@@ -1,0 +1,23 @@
+---
+import Default from "@layouts/Default.astro";
+import { getSafeLocale, useTranslations } from "@i18n/utils";
+
+const lang = getSafeLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<Default title={t("notFound.title")} description={t("notFound.description")} noindex={true}>
+  <div class="flex min-h-[50vh] items-center justify-center p-6">
+    <div class="card card-border border-base-300 bg-base-100 max-w-lg text-center">
+      <div class="card-body items-center">
+        <p class="text-4xl font-bold">404</p>
+        <h1 class="card-title">{t("notFound.heading")}</h1>
+        <p>{t("notFound.description")}</p>
+        <div class="card-actions justify-center mt-4">
+          <a class="btn btn-outline" href="/it/" lang="it">{useTranslations("it")("notFound.backHome")} (IT)</a>
+          <a class="btn btn-outline" href="/en/" lang="en">{useTranslations("en")("notFound.backHome")} (EN)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Default>

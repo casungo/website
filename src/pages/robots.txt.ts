@@ -4,7 +4,6 @@ const robotsTxt = `
 User-agent: *
 Allow: /
 Disallow: /galleries
-Disallow: /svapo
 
 Sitemap: ${new URL("sitemap-index.xml", import.meta.env.SITE).href}
 `.trim();

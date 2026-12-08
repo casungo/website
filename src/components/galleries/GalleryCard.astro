@@ -1,82 +1,63 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { getCdnUrl } from "@lib/cdn-utils";
+import { Icon } from "astro-iconset/components";
+import { getSafeLocale, useTranslations } from "@i18n/utils";
+import { getThumbUrl } from "@lib/cdn-utils";
+import { splitInstagramUsernames, isInstagramUsername, formatGalleryDate } from "@lib/gallery-utils";
 
 interface Props {
   gallery: CollectionEntry<"galleries">;
 }
 
 const { data, id } = Astro.props.gallery;
-
-function splitInstagramUsernames(text: string) {
-  return text.split(/(@[a-zA-Z0-9_.]+)/g).filter(Boolean);
-}
-
-function isInstagramUsername(text: string) {
-  return /^@[a-zA-Z0-9_.]+$/.test(text);
-}
-
-function formatDate(date: number | Date) {
-  const options: Intl.DateTimeFormatOptions = {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  };
-  return new Intl.DateTimeFormat("it-IT", options).format(new Date(date));
-}
+const lang = getSafeLocale(Astro.currentLocale);
+const t = useTranslations(lang);
 ---
 
 <div class="h-full">
   <div class="card bg-base-300 shadow h-full">
     <figure class="aspect-video">
-      <img src={getCdnUrl(data.heroImage)} alt={data.title} draggable="false" class="rounded-t-box object-cover w-full h-full" />
+      <img
+        src={getThumbUrl(data.heroImage, 400)}
+        srcset={`${getThumbUrl(data.heroImage, 400)} 400w, ${getThumbUrl(data.heroImage, 1280)} 1280w`}
+        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+        alt={data.title}
+        width={400}
+        height={225}
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+        class="rounded-t-box object-cover w-full h-full"
+      />
     </figure>
     <div class="card-body p-4">
-      <h5 class="card-title text-lg">{data.title}</h5>
-      <div class="badge badge-secondary">{formatDate(data.pubDate)}</div>
-      <p>
-        {
-          splitInstagramUsernames(data.credit).map((part) =>
-            isInstagramUsername(part) ? (
-              <a class="link" href={`https://www.instagram.com/${part.slice(1)}`} target="_blank" rel="noopener noreferrer">
-                {part}
-              </a>
-            ) : (
-              part
+      <h2 class="card-title text-lg">{data.title}</h2>
+      <div class="flex flex-wrap gap-2">
+        <div class="badge badge-secondary">{formatGalleryDate(data.pubDate, lang)}</div>
+        <div class="badge badge-outline">{data.images.length} {t("galleries.photosCount")}</div>
+      </div>
+      {
+        [data.credit, data.colorCorrection, data.editing].map(
+          (credit) =>
+            credit?.trim() && (
+              <p>
+                {splitInstagramUsernames(credit).map((part) =>
+                  isInstagramUsername(part) ? (
+                    <a class="link" href={`https://www.instagram.com/${part.slice(1)}`} target="_blank" rel="noopener noreferrer">
+                      {part}
+                    </a>
+                  ) : (
+                    part
+                  ),
+                )}
+              </p>
             ),
-          )
-        }
-      </p>
-      <p>
-        {
-          splitInstagramUsernames(data.colorCorrection ?? "").map((part) =>
-            isInstagramUsername(part) ? (
-              <a class="link" href={`https://www.instagram.com/${part.slice(1)}`} target="_blank" rel="noopener noreferrer">
-                {part}
-              </a>
-            ) : (
-              part
-            ),
-          )
-        }
-      </p>
-      <p>
-        {
-          splitInstagramUsernames(data.editing ?? "").map((part) =>
-            isInstagramUsername(part) ? (
-              <a class="link" href={`https://www.instagram.com/${part.slice(1)}`} target="_blank" rel="noopener noreferrer">
-                {part}
-              </a>
-            ) : (
-              part
-            ),
-          )
-        }
-      </p>
+        )
+      }
       <div class="card-actions justify-end mt-auto">
         <a href={`/galleries/${id}`} class="btn btn-primary btn-sm">
-          <i class="bi bi-camera"></i> Vai alle foto!
+          <Icon name="material-symbols:photo-camera-outline-rounded" class="text-lg" aria-hidden="true" />
+          {t("galleries.viewPhotos")}
         </a>
       </div>
     </div>

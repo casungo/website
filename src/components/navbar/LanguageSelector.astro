@@ -1,27 +1,24 @@
 ---
-import type { UiLang } from "@i18n/utils";
+import { getSafeLocale } from "@i18n/utils";
 
-const lang = (Astro.currentLocale || "en") as UiLang;
+const lang = getSafeLocale(Astro.currentLocale);
 
 const languages = [
   { code: "en", name: "English" },
   { code: "it", name: "Italiano" },
 ];
 
-// Remove the current locale from the pathname
-const currentPath = Astro.url.pathname.replace(`/${lang}`, "");
-const getLocalePath = (code: string) => `/${code}${currentPath === "/" ? "" : currentPath}`;
+const currentPath = Astro.url.pathname.replace(new RegExp(`^/${lang}(?=/|$)`), "");
+const getLocalePath = (code: string) => `/${code}${currentPath === "" ? "/" : currentPath}`;
 ---
 
-<ul>
-  {
-    languages.map(({ code, name }) => (
-      <li>
-        <a href={getLocalePath(code)} class={lang === code ? "active" : ""}>
-          <div class="badge badge-outline">{code}</div>
-          {name}
-        </a>
-      </li>
-    ))
-  }
-</ul>
+{
+  languages.map(({ code, name }) => (
+    <li>
+      <a href={getLocalePath(code)} lang={code} class={lang === code ? "active" : ""} aria-current={lang === code ? "page" : undefined}>
+        <span class="badge badge-outline">{code}</span>
+        {name}
+      </a>
+    </li>
+  ))
+}

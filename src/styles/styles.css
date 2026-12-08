@@ -3,7 +3,7 @@
 
 @plugin "daisyui/theme" {
   name: "light";
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: "light";
   --color-base-100: oklch(100% 0 0);
@@ -39,7 +39,7 @@
 @plugin "daisyui/theme" {
   name: "dark";
   default: false;
-  prefersdark: false;
+  prefersdark: true;
   color-scheme: "dark";
   --color-base-100: oklch(20.84% 0.008 17.911);
   --color-base-200: oklch(18.522% 0.007 17.911);
@@ -71,16 +71,8 @@
   --noise: 1;
 }
 
-.navbar-brand {
-  font-family: "Poppins";
-}
-
 .card-img-top {
   object-fit: cover;
-}
-
-.img-cover {
-  object-fit: fill;
 }
 
 .briefmaker-hero {

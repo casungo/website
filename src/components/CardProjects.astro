@@ -1,18 +1,40 @@
 ---
 import { Image } from "astro:assets";
-const { img, title, desc, btnLink, btnIcon, btnText } = Astro.props;
+import type { ImageMetadata } from "astro";
 import { Icon } from "astro-iconset/components";
+
+interface Props {
+  img: ImageMetadata;
+  title: string;
+  desc: string;
+  btnLink: string;
+  btnIcon: string;
+  btnText: string;
+  tags?: string[];
+}
+
+const { img, title, desc, btnLink, btnIcon, btnText, tags } = Astro.props;
+const isExternal = /^(?:https?:)?\/\//i.test(btnLink);
 ---
 
-<div class="project-card card group h-full card-border border-base-300 bg-base-300 m-2">
+<div class="project-card card group h-full card-border border-base-300 bg-base-300">
   <figure class="project-card-media relative overflow-hidden">
     <Image src={img} class="card-img-top relative z-10 aspect-video transition duration-500 ease-out group-hover:scale-105 group-hover:saturate-125" draggable="false" alt={title} />
   </figure>
   <div class="card-body">
-    <p class="card-title">{title}</p>
-    <p class="card-text">{desc}</p>
-    <div class="card-actions justify-end">
-      <a href={btnLink} class="btn btn-outline text-wrap"><Icon class="text-xl" name={btnIcon} /> {btnText}</a>
+    <h3 class="card-title">{title}</h3>
+    <p class="card-text grow-0">{desc}</p>
+    {
+      tags?.length ? (
+        <ul class="flex flex-wrap gap-1">
+          {tags.map((tag) => (
+            <li class="badge badge-sm badge-ghost">{tag}</li>
+          ))}
+        </ul>
+      ) : null
+    }
+    <div class="card-actions mt-auto justify-end pt-2">
+      <a href={btnLink} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined} class="btn btn-outline text-wrap"><Icon class="text-xl" name={btnIcon} /> {btnText}</a>
     </div>
   </div>
 </div>

@@ -9,8 +9,11 @@
     "cfPreview": "astro build && wrangler dev --port 9001",
     "cfDeploy": "astro build && wrangler deploy",
     "images:dimensions": "node scripts/image-dimensions.mjs",
+    "galleries:verify": "node scripts/verify-galleries.mjs",
     "upgradeEverything": "pnpm dlx @astrojs/upgrade && pnpm up",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "vitest run",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.2.0",
@@ -22,23 +25,20 @@
     "astro-seo": "^1.1.0",
     "daisyui": "^5.5.23",
     "photoswipe": "^5.4.4",
-    "sharp": "^0.35.3",
-    "svelte": "^5.56.3",
-    "theme-change": "^2.5.2"
+    "svelte": "^5.56.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@fontsource/roboto": "^5.3.0",
+    "@cloudflare/workers-types": "^5.20261202.1",
     "@iconify-json/bxl": "1.2.4",
     "@iconify-json/material-symbols": "^1.2.77",
     "@tailwindcss/vite": "^4.3.0",
-    "@types/react": "^19.2.18",
     "prettier": "^3.8.4",
     "prettier-plugin-astro": "^0.14.1",
-    "react": "^19.2.8",
-    "satori": "^0.33.4",
+    "sharp": "^0.35.3",
     "tailwindcss": "^4.3.0",
     "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.120.0"
   }
 }

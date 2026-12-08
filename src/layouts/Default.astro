@@ -1,41 +1,76 @@
 ---
-import "@styles/styles.css";
-
 import Navbar from "@components/Navbar.astro";
 import Footer from "@components/Footer.astro";
+import { defaultLang } from "@i18n/ui";
+import { getSafeLocale, useTranslations } from "@i18n/utils";
+import "@styles/styles.css";
 
-const lang = Astro.currentLocale as "en" | "it" | undefined;
-const defaultDescription = lang === "it" ? "Portfolio personale di Alessandro Casungo." : "Alessandro Casungo's personal portfolio.";
-const { title = "casungo", description = defaultDescription } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
 
+const lang = getSafeLocale(Astro.currentLocale);
+const t = useTranslations(lang);
+const { title = t("home.title"), description = t("home.description"), ogImage, noindex = false } = Astro.props;
+const site = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, site).href;
+const localizedPath = /^\/(en|it)(?=\/|$)/;
+const alternateUrls =
+  !noindex && localizedPath.test(Astro.url.pathname) ? { it: new URL(Astro.url.pathname.replace(localizedPath, "/it"), site).href, en: new URL(Astro.url.pathname.replace(localizedPath, "/en"), site).href } : undefined;
+const imageUrl = ogImage ? new URL(ogImage, site).href : undefined;
 ---
 
 <!doctype html>
-<html lang={lang || 'en'}>
+<html lang={lang}>
   <head>
-    <script is:inline>
-      if (localStorage.getItem("theme") === null) {
-        document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      } else document.documentElement.setAttribute("data-theme", localStorage.getItem("theme"));
-    </script>
-    <script>
-      import { themeChange } from "theme-change";
-      themeChange();
-    </script>
     <meta charset="UTF-8" />
+    <script is:inline>
+      {
+        let theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        try {
+          const savedTheme = localStorage.getItem("theme");
+          if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+        } catch {
+          // Storage may be unavailable.
+        }
+        document.documentElement.dataset.theme = theme;
+      }
+    </script>
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="../../favicon.ico" type="image/x-icon" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <title>{title}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    {
+      alternateUrls && (
+        <>
+          <link rel="alternate" hreflang="it" href={alternateUrls.it} />
+          <link rel="alternate" hreflang="en" href={alternateUrls.en} />
+          <link rel="alternate" hreflang="x-default" href={alternateUrls[defaultLang]} />
+        </>
+      )
+    }
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
     <slot name="head" />
   </head>
-  <body class="bg-base-200">
+  <body>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">{t("a11y.skipToContent")}</a>
     <Navbar />
-    <div class="container mx-auto">
+    <main id="main-content" class="container mx-auto" tabindex="-1">
       <slot />
-    </div>
+    </main>
     <Footer />
   </body>
 </html>

@@ -1,11 +1,24 @@
 ---
-const { title, desc } = Astro.props;
+interface Props {
+  title: string;
+  desc?: string;
+  headingLevel?: "h1" | "h2";
+}
+
+const { title, desc, headingLevel: Heading = "h2" } = Astro.props;
 ---
 
 <div class="card card-border border-base-300 m-6 bg-base-100">
   <div class="card-body">
-    <h1 class="card-title">{title}</h1>
-    <p>{desc}<slot name="desc" /></p>
+    <Heading class="card-title text-2xl">{title}</Heading>
+    {
+      (desc || Astro.slots.has("desc")) && (
+        <p class="max-w-prose leading-relaxed">
+          {desc}
+          <slot name="desc" />
+        </p>
+      )
+    }
     <slot />
   </div>
 </div>

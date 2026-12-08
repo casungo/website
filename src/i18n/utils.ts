@@ -1,12 +1,21 @@
-import { ui, defaultLang } from "./ui";
+import { defaultLang, ui } from "./ui";
 
 export type UiLang = keyof typeof ui;
-export type UiKey = keyof (typeof ui)[UiLang] | keyof (typeof ui)[typeof defaultLang];
 
-function getNestedValue(obj: unknown, path: string): string | undefined {
-  const value = path.split(".").reduce<unknown>((acc, part) => {
-    if (acc && typeof acc === "object" && part in acc) {
-      return (acc as Record<string, unknown>)[part];
+type DotPath<T> = {
+  [Key in keyof T & string]: T[Key] extends string ? Key : `${Key}.${DotPath<T[Key]>}`;
+}[keyof T & string];
+
+export type UiTranslationKey = DotPath<(typeof ui)[typeof defaultLang]>;
+
+export function getSafeLocale(lang: string | undefined): UiLang {
+  return lang !== undefined && Object.hasOwn(ui, lang) ? (lang as UiLang) : defaultLang;
+}
+
+export function getNestedValue(obj: unknown, path: string): string | undefined {
+  const value = path.split(".").reduce<unknown>((current, key) => {
+    if (current !== null && typeof current === "object" && Object.hasOwn(current, key)) {
+      return (current as Record<string, unknown>)[key];
     }
 
     return undefined;
@@ -15,9 +24,7 @@ function getNestedValue(obj: unknown, path: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-export function useTranslations(lang: UiLang | undefined) {
-  const effectiveLang = lang && lang in ui ? lang : defaultLang;
-  return function t(key: string): string {
-    return getNestedValue(ui[effectiveLang], key) ?? getNestedValue(ui[defaultLang], key) ?? key;
-  };
+export function useTranslations(lang: string | undefined): (key: UiTranslationKey) => string {
+  const translations = ui[getSafeLocale(lang)];
+  return (key) => getNestedValue(translations, key) ?? getNestedValue(ui[defaultLang], key) ?? key;
 }

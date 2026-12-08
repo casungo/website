@@ -2,7 +2,16 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
 const galleryFiles = (await readdir("src/galleries")).filter((file) => file.endsWith(".md"));
-const paths = (await Promise.all(galleryFiles.map(async (file) => [...(await readFile(`src/galleries/${file}`, "utf8")).matchAll(/^  - "(.+)"$/gm)].map((match) => match[1])))).flat();
+const galleryPaths = await Promise.all(
+  galleryFiles.map(async (file) => {
+    const [, frontmatter] = (await readFile(`src/galleries/${file}`, "utf8")).split(/^---[ \t]*\r?$/m);
+    const heroImage = frontmatter.match(/^heroImage: "(.+)"[ \t]*\r?$/m)?.[1];
+    const images = frontmatter.match(/^images:[ \t]*\r?\n((?:[ \t]+[^\r\n]*\r?\n)*)/m)?.[1] ?? "";
+    const imagePaths = [...images.matchAll(/^[ \t]+- "(.+)"[ \t]*\r?$/gm)].map((match) => match[1]);
+    return heroImage ? [heroImage, ...imagePaths] : imagePaths;
+  }),
+);
+const paths = [...new Set(galleryPaths.flat())];
 
 const entries = [];
 let next = 0;
